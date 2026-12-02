@@ -132,23 +132,32 @@ class LogisticsWorkspaceSection extends StatelessWidget {
     final amount = int.tryParse(quantity.text);
     return [
       const SafeFlowSectionTitle('Datos del despacho'),
-      Text('Producto', style: Theme.of(context).textTheme.titleMedium),
-      DropdownButtonFormField<int>(
-        key: ValueKey('shipment-product-$_productId'),
-        initialValue: _productId,
-        decoration: const InputDecoration(hintText: 'Selecciona un producto'),
-        items: controller.products
-            .map(
-              (item) =>
-                  DropdownMenuItem(value: item.id, child: Text(item.name)),
-            )
-            .toList(),
-        onChanged: (value) => setState(() {
-          _productId = value;
-          _lotId = null;
-          _sensorId = null;
-        }),
-      ),
+      if (controller.products.isEmpty)
+        const SafeFlowCallout(
+          title: 'Sin productos disponibles',
+          message:
+              'Registra un producto en Inventario antes de crear un despacho. Si ya hay productos, solicita a un administrador que revise tus permisos.',
+          tone: SafeFlowTone.warning,
+        )
+      else ...[
+        Text('Producto', style: Theme.of(context).textTheme.titleMedium),
+        DropdownButtonFormField<int>(
+          key: ValueKey('shipment-product-$_productId'),
+          initialValue: _productId,
+          decoration: const InputDecoration(hintText: 'Selecciona un producto'),
+          items: controller.products
+              .map(
+                (item) =>
+                    DropdownMenuItem(value: item.id, child: Text(item.name)),
+              )
+              .toList(),
+          onChanged: (value) => setState(() {
+            _productId = value;
+            _lotId = null;
+            _sensorId = null;
+          }),
+        ),
+      ],
       if (_productId != null) ...[
         Text('Lote', style: Theme.of(context).textTheme.titleMedium),
         DropdownButtonFormField<int>(
